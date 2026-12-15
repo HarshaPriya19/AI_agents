@@ -2,7 +2,7 @@
 
 # AI Meeting Intelligence Agent
 
-A Flask-based “AI Meeting Intelligence” dashboard that turns meeting audio/transcripts into structured insights and follow-up workflows (Telegram, Email, Calendar). Includes a modern dark UI dashboard and a demo mode for presentations.
+A Flask dashboard that turns meeting audio or a transcript into a summary, decisions, and action items, then can send a follow-up through Telegram, email, or a calendar reminder.
 
 ## Features
 - **Audio → Insights pipeline (backend)**:
@@ -19,8 +19,8 @@ A Flask-based “AI Meeting Intelligence” dashboard that turns meeting audio/t
 - **Dashboard (frontend)**:
   - Dark-themed UI with Summary, Timeline, Action Items table, Speaker Transcript, and a “Ask about this meeting” query bar
   - Lightweight `/auth` page (client-side) to capture user email for automatic delivery
-- **Demo Mode (presentation)**:
-  - Clicking “Process Audio” instantly fills the dashboard with realistic example content (no backend calls)
+- **Demo mode**:
+  - Off by default. `DEMO_MODE` in `static/script.js` must be `true` before Process Audio fills the page with example text instead of calling the API.
 
 ## Project Structure
 - `app.py` — Flask API (audio processing, workflows, query endpoint, serves frontend)
@@ -36,41 +36,50 @@ A Flask-based “AI Meeting Intelligence” dashboard that turns meeting audio/t
 - `GET /auth` — Login/signup page (stores email locally in browser)
 - `GET /health` — Health check
 - `POST /process_audio` — Upload audio file (`multipart/form-data` with `file`)
+- `POST /process_transcript` — JSON body with a `transcript` string
 - `POST /execute_workflow` — Run workflow for `telegram` / `email` / `calendar`
 - `POST /query_meeting` — Ask questions about the meeting (RAG-style Q&A)
 
-## Setup (Windows)
-Create a virtualenv and install deps:
+## Setup
 
 ```bash
 python -m venv venv
-venv\Scripts\activate
+```
+
+Windows: `venv\Scripts\activate`  
+macOS or Linux: `source venv/bin/activate`
+
+```bash
 pip install -r requirements.txt
-
-Environment Variables
-Required for Groq (meeting report + reviewer + query)
-GROQ_API_KEY — Groq API key
-GROQ_MODEL (optional) — defaults to llama-3.3-70b-versatile
-Optional for speaker diarization (pyannote)
-PYANNOTE_AUTH_TOKEN — Hugging Face token
-PYANNOTE_DIARIZATION_MODEL (optional) — defaults to pyannote/speaker-diarization-3.1
-DIARIZATION_ENABLED (optional) — set false to skip diarization
-DIARIZATION_STRICT (optional) — set true to fail instead of fallback
-Auto-email after processing audio (SMTP)
-AUTO_EMAIL_ON_PROCESS_AUDIO=true
-SMTP_HOST=smtp.gmail.com
-SMTP_PORT=587
-SMTP_USERNAME=<your gmail>
-SMTP_PASSWORD=<gmail app password>
-EMAIL_FROM=<your gmail>
-Note: Gmail requires a Google App Password (normal password won’t work).
-
-Telegram (optional)
-TELEGRAM_BOT_TOKEN
-TELEGRAM_CHAT_ID
-Run
-venv\Scripts\activate
 python app.py
-Open:
+```
 
-http://127.0.0.1:5000/
+Open http://127.0.0.1:5000/
+
+`requirements.txt` includes `torch`, `openai-whisper`, and `pyannote.audio` because `transcriber.py` imports them at startup.
+
+## Environment variables
+
+Required for the meeting report, reviewer, and query endpoints:
+
+- `GROQ_API_KEY`
+- `GROQ_MODEL` (optional, defaults to `llama-3.3-70b-versatile`)
+
+Optional speaker diarization:
+
+- `PYANNOTE_AUTH_TOKEN`
+- `PYANNOTE_DIARIZATION_MODEL` (optional, defaults to `pyannote/speaker-diarization-3.1`)
+- `DIARIZATION_ENABLED` (set `false` to skip diarization)
+- `DIARIZATION_STRICT` (set `true` to fail instead of falling back to a single speaker)
+
+Optional email after processing audio:
+
+- `AUTO_EMAIL_ON_PROCESS_AUDIO=true`
+- `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `EMAIL_FROM`
+
+Gmail needs an app password.
+
+Optional Telegram:
+
+- `TELEGRAM_BOT_TOKEN`
+- `TELEGRAM_CHAT_ID`
