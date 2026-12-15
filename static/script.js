@@ -2,10 +2,9 @@
 // This avoids "Failed to fetch" when accessing the dashboard via LAN IP.
 const API_BASE = window.location.origin;
 
-// Hackathon demo mode:
-// When enabled, clicking "Process Audio" will NOT call the backend.
-// Instead it will populate the dashboard with realistic example data.
-const DEMO_MODE = true;
+// Canned walkthrough. Leave false so Process Audio calls the API.
+// Set true only to fill the dashboard with example text and skip the backend.
+const DEMO_MODE = false;
 
 let selectedFile = null;
 let latestMeetingReport = null;

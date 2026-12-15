@@ -9,4 +9,7 @@ requests
 numpy
 soundfile
 pyttsx3
+torch
+openai-whisper
+pyannote.audio
 
