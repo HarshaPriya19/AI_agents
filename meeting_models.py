@@ -18,7 +18,7 @@ class ActionItem(BaseModel):
 
 class MeetingReport(BaseModel):
     """
-    Core schema for structured meeting intelligence required by DeployIt 2026.
+    Core schema for structured meeting intelligence.
     """
 
     summary: str = Field(..., description="Concise overview of the entire meeting")

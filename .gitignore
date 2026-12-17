@@ -1,4 +1,11 @@
 venv/
 .env
+.env.local
+.env.*.local
 __pycache__/
-*.pyc
+*.py[cod]
+*$py.class
+.DS_Store
+.idea/
+.vscode/
+*.log

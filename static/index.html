@@ -60,11 +60,9 @@
       <section class="panel panel-actions">
         <div class="panel-header-inline">
           <h2><i class="fa-solid fa-list-check"></i> Action Items</h2>
-          <div class="panel-actions-legend">
-            <span><i class="fa-solid fa-paper-plane"></i> Telegram</span>
-            <span><i class="fa-solid fa-envelope-open-text"></i> Email</span>
-            <span><i class="fa-solid fa-calendar-plus"></i> Calendar</span>
-          </div>
+          <button id="send-email-btn" class="secondary-btn" type="button" disabled title="Email summary + action items">
+            <i class="fa-solid fa-envelope-open-text"></i> Send Email
+          </button>
         </div>
         <div class="table-wrapper">
           <table class="action-table">
@@ -74,12 +72,11 @@
                 <th>Task</th>
                 <th>Owner</th>
                 <th>Deadline</th>
-                <th>Workflows</th>
               </tr>
             </thead>
             <tbody id="action-items-body">
               <tr class="empty-row">
-                <td colspan="5">No action items yet.</td>
+                <td colspan="4">No action items yet.</td>
               </tr>
             </tbody>
           </table>

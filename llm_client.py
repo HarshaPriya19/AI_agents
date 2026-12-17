@@ -54,6 +54,11 @@ def _build_llm() -> ChatGroq:
     Construct the Groq-backed LLM client targeting Llama-3-70B.
     Expects GROQ_API_KEY to be set in the environment (loaded via python-dotenv).
     """
+    if not (os.getenv("GROQ_API_KEY") or "").strip():
+        raise RuntimeError(
+            "GROQ_API_KEY is not set. Copy .env.example to .env and add your Groq API key."
+        )
+
     # Groq model IDs can be deprecated; keep it configurable via env var.
     # Current production default (per Groq docs) is "llama-3.3-70b-versatile".
     model_id = os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile")

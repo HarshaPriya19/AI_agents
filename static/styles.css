@@ -133,6 +133,11 @@ body {
   background: rgba(15, 23, 42, 0.9);
 }
 
+.secondary-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
 .loader {
   display: flex;
   align-items: center;
@@ -226,13 +231,6 @@ body {
   align-items: center;
 }
 
-.panel-actions-legend {
-  display: flex;
-  gap: 10px;
-  font-size: 0.75rem;
-  color: var(--text-muted);
-}
-
 .summary-content {
   font-size: 0.9rem;
   line-height: 1.5;
@@ -285,45 +283,6 @@ body {
 
 .action-table tbody tr:hover {
   background: rgba(31, 41, 55, 0.7);
-}
-
-.action-workflow-buttons {
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-
-.icon-btn {
-  width: 26px;
-  height: 26px;
-  border-radius: 999px;
-  border: 1px solid rgba(75, 85, 99, 0.9);
-  background: transparent;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: #e5e7eb;
-  font-size: 0.75rem;
-  cursor: pointer;
-  transition: background-color var(--transition-fast), transform var(--transition-fast),
-    border-color var(--transition-fast);
-}
-
-.icon-btn:hover {
-  background: rgba(55, 65, 81, 0.9);
-  transform: translateY(-1px);
-}
-
-.icon-btn.telegram {
-  border-color: #0ea5e9;
-}
-
-.icon-btn.email {
-  border-color: #22c55e;
-}
-
-.icon-btn.calendar {
-  border-color: #f97316;
 }
 
 .timeline {

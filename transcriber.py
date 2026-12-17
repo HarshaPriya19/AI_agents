@@ -213,7 +213,8 @@ def transcribe_and_diarize(audio_path: str, whisper_model: str = "base") -> Tran
 
     model = _load_whisper_model(whisper_model)
 
-    diarization_enabled = (os.getenv("DIARIZATION_ENABLED") or "true").strip().lower() not in {
+    # Default off so a fresh clone works without a Hugging Face token.
+    diarization_enabled = (os.getenv("DIARIZATION_ENABLED") or "false").strip().lower() not in {
         "0",
         "false",
         "no",

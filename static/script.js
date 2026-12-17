@@ -13,6 +13,7 @@ let latestTopicSegments = null;
 
 const audioInput = document.getElementById("audio-input");
 const processBtn = document.getElementById("process-audio-btn");
+const sendEmailBtn = document.getElementById("send-email-btn");
 const loader = document.getElementById("loader");
 
 const meetingTitleEl = document.getElementById("meeting-title");
@@ -24,6 +25,16 @@ const transcriptEl = document.getElementById("transcript");
 const queryForm = document.getElementById("query-form");
 const queryInput = document.getElementById("query-input");
 const queryAnswerEl = document.getElementById("query-answer");
+
+function getStoredUserEmail() {
+  return (localStorage.getItem("mi_user_email") || "").trim();
+}
+
+function setEmailButtonEnabled(enabled) {
+  if (sendEmailBtn) {
+    sendEmailBtn.disabled = !enabled;
+  }
+}
 
 function setLoading(isLoading) {
   if (isLoading) {
@@ -154,7 +165,7 @@ processBtn.addEventListener("click", async () => {
   formData.append("file", selectedFile);
   // If the user signed in on /auth, include their email so the backend can
   // deliver the summary automatically without extra clicks.
-  const userEmail = (localStorage.getItem("mi_user_email") || "").trim();
+  const userEmail = getStoredUserEmail();
   if (userEmail) {
     formData.append("user_email", userEmail);
   }
@@ -212,6 +223,7 @@ function updateDashboardFromResponse() {
   renderActionItems();
   renderTimeline();
   renderTranscript();
+  setEmailButtonEnabled(!!(latestMeetingReport && latestSpeakerTranscript));
 }
 
 function renderActionItems() {
@@ -225,7 +237,7 @@ function renderActionItems() {
     const row = document.createElement("tr");
     row.className = "empty-row";
     const cell = document.createElement("td");
-    cell.colSpan = 5;
+    cell.colSpan = 4;
     cell.textContent = "No action items identified.";
     row.appendChild(cell);
     actionItemsBodyEl.appendChild(row);
@@ -247,43 +259,10 @@ function renderActionItems() {
     const deadlineTd = document.createElement("td");
     deadlineTd.textContent = item.deadline || "";
 
-    const wfTd = document.createElement("td");
-    const btnContainer = document.createElement("div");
-    btnContainer.className = "action-workflow-buttons";
-
-    const telegramBtn = document.createElement("button");
-    telegramBtn.className = "icon-btn telegram";
-    telegramBtn.title = "Send to Telegram";
-    telegramBtn.innerHTML = '<i class="fa-solid fa-paper-plane"></i>';
-    telegramBtn.addEventListener("click", () =>
-      triggerWorkflow("telegram")
-    );
-
-    const emailBtn = document.createElement("button");
-    emailBtn.className = "icon-btn email";
-    emailBtn.title = "Draft Email";
-    emailBtn.innerHTML = '<i class="fa-solid fa-envelope-open-text"></i>';
-    emailBtn.addEventListener("click", () => triggerWorkflow("email"));
-
-    const calendarBtn = document.createElement("button");
-    calendarBtn.className = "icon-btn calendar";
-    calendarBtn.title = "Create Calendar Reminder";
-    calendarBtn.innerHTML = '<i class="fa-solid fa-calendar-plus"></i>';
-    calendarBtn.addEventListener("click", () =>
-      triggerWorkflow("calendar")
-    );
-
-    btnContainer.appendChild(telegramBtn);
-    btnContainer.appendChild(emailBtn);
-    btnContainer.appendChild(calendarBtn);
-
-    wfTd.appendChild(btnContainer);
-
     tr.appendChild(idxTd);
     tr.appendChild(taskTd);
     tr.appendChild(ownerTd);
     tr.appendChild(deadlineTd);
-    tr.appendChild(wfTd);
 
     actionItemsBodyEl.appendChild(tr);
   });
@@ -391,9 +370,20 @@ function renderTranscript() {
   });
 }
 
-async function triggerWorkflow(target) {
+async function sendMeetingEmail() {
   if (!latestMeetingReport || !latestSpeakerTranscript) {
     alert("No processed meeting available. Please process audio first.");
+    return;
+  }
+
+  const userEmail = getStoredUserEmail();
+  if (!userEmail) {
+    const goAuth = confirm(
+      "No delivery email saved yet. Go to the sign-in page to set one?"
+    );
+    if (goAuth) {
+      window.location.href = "/auth";
+    }
     return;
   }
 
@@ -404,25 +394,28 @@ async function triggerWorkflow(target) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         meeting_report: latestMeetingReport,
-        target,
+        target: "email",
         speaker_attributed_transcript: latestSpeakerTranscript,
+        user_email: userEmail,
       }),
     });
 
     const data = await res.json().catch(() => ({}));
 
     if (!res.ok) {
-      throw new Error(data.error || "Workflow execution failed.");
+      throw new Error(data.error || "Email workflow failed.");
     }
 
     const success = data.workflow_result?.success;
     if (!success) {
-      console.warn("Workflow not fully successful:", data.workflow_result);
-      alert(
-        `Workflow executed with issues for target "${target}". See console for details.`
-      );
+      const reason =
+        data.workflow_result?.details?.reason ||
+        "Email was not sent. Check SMTP settings in your .env file.";
+      console.warn("Email workflow issue:", data.workflow_result);
+      alert(reason);
     } else {
-      alert(`Workflow "${target}" executed successfully.`);
+      const to = data.workflow_result?.details?.to || userEmail;
+      alert(`Meeting summary emailed to ${to}.`);
     }
 
     if (data.meeting_report) {
@@ -431,10 +424,16 @@ async function triggerWorkflow(target) {
     }
   } catch (err) {
     console.error(err);
-    alert(`Error executing workflow: ${err.message}`);
+    alert(`Error sending email: ${err.message}`);
   } finally {
     setLoading(false);
   }
+}
+
+if (sendEmailBtn) {
+  sendEmailBtn.addEventListener("click", () => {
+    sendMeetingEmail();
+  });
 }
 
 queryForm.addEventListener("submit", async (e) => {
